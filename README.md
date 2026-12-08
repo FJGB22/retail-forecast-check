@@ -34,7 +34,39 @@ later runs take seconds. Output goes to `report/`.
 
 ## Results
 
-<!-- Fill in from your own run: the cleaning counts and the backtest table. -->
+Full run on the 2009-2011 file (`--top 20 --holdout 12`), about a minute after the Excel cache exists.
+
+**Cleaning:** 1,067,371 rows in, 1,003,213 out. Each removed row is counted once, under the first rule it breaks:
+
+| Removed because | Rows |
+|---|---:|
+| Exact duplicate line | 33,663 |
+| Cancelled invoice (`C...`) | 19,494 |
+| Not a product code (postage, fees, adjustments) | 4,885 |
+| Quantity zero or negative | 3,426 |
+| Price zero or negative | 2,690 |
+| Missing date | 0 |
+| **Total removed** | **64,158** |
+
+**Backtest:** top 20 products by revenue, 104 full weeks (2009-12-07 to 2011-11-28),
+one week ahead over the last 12 weeks (2011-09-12 to 2011-11-28), 240 forecasts per method.
+
+| Method | WAPE | Bias |
+|---|---:|---:|
+| 4-week average | 44.6% | -18.4% |
+| Last week | 54.6% | -7.7% |
+| Same week last year | 72.5% | -1.0% |
+
+![WAPE by method](docs/wape_by_method.png)
+
+**What it means for a stock order:**
+
+- The 4-week average misses least overall, but it under-forecasts by 18%, so trusting it means running out.
+- The reason is the season: these 12 weeks are the pre-Christmas run-up. Average weekly units for the 20 products
+  rose from 6,245 in the 12 weeks before to 11,228, and a trailing average always lags a rise like that.
+- Same week last year gets the level right (bias -1%; the same weeks in 2010 averaged 11,112 units) but the
+  week-to-week timing wrong, so its errors are large in both directions and cancel out in the bias.
+- Next step: a forecast that takes last year's level and this year's recent trend, judged by this same backtest.
 
 ## Limits
 
